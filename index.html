@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Hex Bastion TD</title>
+    <!-- Official YouTube Playables SDK v1 MUST be the very first script inside <head> -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpolygon%20points%3D%2732%2C4%2056%2C18%2056%2C46%2032%2C60%208%2C46%208%2C18%27%20fill%3D%27%23081226%27%20stroke%3D%27%2300f0ff%27%20stroke-width%3D%274%27%2F%3E%3Cpolygon%20points%3D%2732%2C16%2045%2C24%2045%2C40%2032%2C48%2019%2C40%2019%2C24%27%20fill%3D%27%2300f0ff%27%20fill-opacity%3D%270.28%27%20stroke%3D%27%237dd3fc%27%20stroke-width%3D%272.5%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%277%27%20fill%3D%27%23e0ffff%27%2F%3E%3C%2Fsvg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Hex Bastion TD battlefield"></canvas>
+
+      <div id="hud-root" data-layout="landscape">
+        <!-- Unified Responsive Top Tactical Bar -->
+        <header id="hud-top" aria-label="Tactical HUD">
+          <div class="hud-top-main">
+            <div class="brand-badge">
+              <svg class="brand-hex-icon" viewBox="0 0 28 28" aria-hidden="true">
+                <polygon
+                  points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5"
+                  fill="rgba(0,240,255,0.16)"
+                  stroke="#00f0ff"
+                  stroke-width="2"
+                />
+                <circle cx="14" cy="14" r="3.6" fill="#e0ffff" />
+              </svg>
+              <span class="brand-full">HEX BASTION <strong>TD</strong></span>
+              <span class="brand-short">HEX <strong>TD</strong></span>
+            </div>
+
+            <div class="hud-stats-desktop" id="hud-stats-slot">
+              <div class="stat-pill">
+                <span class="stat-label">WAVE</span>
+                <span class="stat-val stat-val--wave" id="val-wave" data-testid="wave">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">CORE</span>
+                <span class="stat-val stat-val--core" id="val-core" data-testid="core-hp">20/20</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">GOLD</span>
+                <span class="stat-val stat-val--gold" id="val-gold" data-testid="gold">140</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">SCORE</span>
+                <span class="stat-val stat-val--score" id="val-score" data-testid="score">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">BEST</span>
+                <span class="stat-val stat-val--best" id="val-best" data-testid="best-score">0</span>
+              </div>
+            </div>
+
+            <div class="hud-controls">
+              <button
+                type="button"
+                id="btn-wave"
+                class="ctrl-btn ctrl-btn--wave"
+                data-testid="wave-btn"
+                aria-label="Send next wave"
+              >
+                W1 ▶
+              </button>
+              <button
+                type="button"
+                id="btn-speed"
+                class="ctrl-btn ctrl-btn--speed"
+                data-testid="speed-btn"
+                aria-label="Toggle game speed"
+              >
+                1X
+              </button>
+              <span
+                id="audio-status"
+                class="status-pill"
+                data-testid="audio-status"
+                data-audio-enabled="true"
+              >
+                SFX ON
+              </span>
+              <button
+                type="button"
+                id="btn-bgm"
+                class="ctrl-btn ctrl-btn--bgm"
+                data-testid="bgm-btn"
+                aria-label="Toggle background synth"
+              >
+                BGM OFF
+              </button>
+              <button
+                type="button"
+                id="btn-pause"
+                class="ctrl-btn ctrl-btn--icon"
+                data-testid="pause-btn"
+                aria-label="Pause game"
+              >
+                ❚❚
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Non-Blocking Wave & Milestone Banner -->
+        <div id="wave-banner" class="wave-banner" aria-live="polite"></div>
+
+        <!-- Unified Bottom Tactical Build Dock + Compact Upgrade/Sell Inspector -->
+        <footer id="hud-bottom" aria-label="Turret build controls">
+          <!-- Compact Selected Turret Upgrade / Sell Popover -->
+          <div
+            id="tower-inspector"
+            class="tower-inspector"
+            data-testid="tower-inspector"
+            aria-label="Selected turret actions"
+          >
+            <div class="insp-meta">
+              <span id="insp-dot" class="insp-dot"></span>
+              <div class="insp-text">
+                <strong id="insp-name">PULSE LV.1</strong>
+                <span id="insp-stats">DMG 17 · RNG 3.6</span>
+              </div>
+            </div>
+            <div class="insp-actions">
+              <button
+                type="button"
+                id="btn-upgrade"
+                class="insp-btn insp-btn--upgrade"
+                data-testid="upgrade-btn"
+              >
+                UPGRADE 45G
+              </button>
+              <button
+                type="button"
+                id="btn-sell"
+                class="insp-btn insp-btn--sell"
+                data-testid="sell-btn"
+              >
+                SELL +38G
+              </button>
+              <button
+                type="button"
+                id="btn-inspector-close"
+                class="insp-btn insp-btn--close"
+                data-testid="inspector-close-btn"
+                aria-label="Close turret inspector"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Tactical Turret Build Cards -->
+          <div class="build-dock" role="group" aria-label="Select turret to build">
+            <button
+              type="button"
+              class="turret-card is-selected"
+              data-turret="pulse"
+              data-testid="build-pulse"
+              style="--t-color: #00f0ff"
+            >
+              <span class="t-key">1</span>
+              <svg class="t-icon" viewBox="0 0 36 36" aria-hidden="true">
+                <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="#091529" stroke="#00f0ff" stroke-width="2" />
+                <rect x="19" y="12" width="11" height="4" rx="1" fill="#38bdf8" />
+                <rect x="19" y="20" width="11" height="4" rx="1" fill="#38bdf8" />
+                <circle cx="16" cy="18" r="6" fill="#0f2848" stroke="#00f0ff" stroke-width="2" />
+                <circle cx="16" cy="18" r="2.4" fill="#e0ffff" />
+              </svg>
+              <div class="t-info">
+                <span class="t-name">PULSE</span>
+                <span class="t-sub">TWIN · <strong class="t-cost">50G</strong></span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="turret-card"
+              data-turret="cryo"
+              data-testid="build-cryo"
+              style="--t-color: #5ce1e6"
+            >
+              <span class="t-key">2</span>
+              <svg class="t-icon" viewBox="0 0 36 36" aria-hidden="true">
+                <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="#091529" stroke="#5ce1e6" stroke-width="2" />
+                <polygon points="18,9 26,18 18,27 10,18" fill="rgba(92,225,230,0.35)" stroke="#a5f3fc" stroke-width="2" />
+                <circle cx="18" cy="18" r="3" fill="#e0f2fe" />
+              </svg>
+              <div class="t-info">
+                <span class="t-name">CRYO</span>
+                <span class="t-sub">SLOW · <strong class="t-cost">70G</strong></span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="turret-card"
+              data-turret="nova"
+              data-testid="build-nova"
+              style="--t-color: #ffaa00"
+            >
+              <span class="t-key">3</span>
+              <svg class="t-icon" viewBox="0 0 36 36" aria-hidden="true">
+                <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="#1e1006" stroke="#ffaa00" stroke-width="2" />
+                <rect x="17" y="13" width="13" height="10" rx="2" fill="#451a03" stroke="#ffaa00" stroke-width="1.8" />
+                <circle cx="16" cy="18" r="6.5" fill="#271308" stroke="#ffaa00" stroke-width="2" />
+                <circle cx="16" cy="18" r="3" fill="#fef08a" />
+              </svg>
+              <div class="t-info">
+                <span class="t-name">NOVA</span>
+                <span class="t-sub">AOE · <strong class="t-cost">95G</strong></span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="turret-card"
+              data-turret="rail"
+              data-testid="build-rail"
+              style="--t-color: #ff2ad4"
+            >
+              <span class="t-key">4</span>
+              <svg class="t-icon" viewBox="0 0 36 36" aria-hidden="true">
+                <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="#1b0726" stroke="#ff2ad4" stroke-width="2" />
+                <rect x="16" y="13" width="15" height="3" fill="#ff2ad4" />
+                <rect x="16" y="20" width="15" height="3" fill="#ff2ad4" />
+                <line x1="17" y1="18" x2="30" y2="18" stroke="#f5d0fe" stroke-width="2" />
+                <polygon points="21,18 11,11 14,18 11,25" fill="#3b0764" stroke="#ff2ad4" stroke-width="1.8" />
+              </svg>
+              <div class="t-info">
+                <span class="t-name">RAIL</span>
+                <span class="t-sub">PIERCE · <strong class="t-cost">120G</strong></span>
+              </div>
+            </button>
+          </div>
+        </footer>
+
+        <!-- Translucent Title Overlay Over Live Animated Hex Battlefield -->
+        <section id="overlay-title" class="modal-backdrop is-open" data-testid="title-overlay">
+          <div class="modal-card modal-card--title">
+            <div class="modal-kicker">TACTICAL NEON TOWER DEFENSE</div>
+            <h1 class="modal-title">HEX BASTION <span>TD</span></h1>
+            <p class="modal-desc">
+              Fortify the obsidian hex grid with <strong>Pulse</strong>, <strong>Cryo</strong>,
+              <strong>Nova</strong> &amp; <strong>Rail</strong> turrets. Defend the Hex Core against
+              escalating waves and Boss Cores!
+            </p>
+            <div class="title-stats-row">
+              <div class="title-pill">
+                <span>BEST SCORE</span>
+                <strong id="title-best-score">0</strong>
+              </div>
+              <div class="title-pill">
+                <span>START GOLD</span>
+                <strong class="text-gold">140G</strong>
+              </div>
+            </div>
+            <button type="button" id="btn-play" class="cta-btn" data-testid="play-btn">
+              PLAY
+            </button>
+            <div class="modal-foot-hint">Tap glowing + hex pads to deploy · Space / Enter to start</div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay (strictly hides Resume & Restart when pausedByHost === true) -->
+        <section id="overlay-pause" class="modal-backdrop" data-testid="pause-overlay">
+          <div class="modal-card">
+            <div class="modal-kicker">SYSTEM HOLD</div>
+            <h2 class="modal-title">SECTOR <span>PAUSED</span></h2>
+            <p id="pause-subtext" class="modal-desc">Defense grid on standby</p>
+            <div class="modal-actions">
+              <button type="button" id="btn-resume" class="cta-btn" data-testid="resume-btn">
+                RESUME
+              </button>
+              <button
+                type="button"
+                id="btn-pause-restart"
+                class="secondary-btn"
+                data-testid="pause-restart-btn"
+              >
+                RESTART
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="overlay-gameover" class="modal-backdrop" data-testid="gameover-overlay">
+          <div class="modal-card">
+            <div class="modal-kicker modal-kicker--danger">BASTION BREACHED</div>
+            <h2 class="modal-title">CORE <span>OFFLINE</span></h2>
+            <div class="gameover-stats">
+              <div class="go-stat">
+                <span>SCORE</span>
+                <strong id="final-score">0</strong>
+              </div>
+              <div class="go-stat">
+                <span>BEST</span>
+                <strong id="final-best" class="text-gold">0</strong>
+              </div>
+              <div class="go-stat">
+                <span>WAVE</span>
+                <strong id="final-wave">0</strong>
+              </div>
+              <div class="go-stat">
+                <span>KILLS</span>
+                <strong id="final-kills">0</strong>
+              </div>
+            </div>
+            <button type="button" id="btn-replay" class="cta-btn" data-testid="replay-btn">
+              PLAY AGAIN
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
